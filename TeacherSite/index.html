@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Автошкола — личный кабинет</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <!-- общая шапка для всех разделов -->
+    <header class="site-header">
+        <div class="wrap header-row">
+            <div class="brand">
+                <p class="header-name">Автошкола</p>
+                <p class="header-description">Личный кабинет</p>
+            </div>
+            <div class="account">
+                <span id="account-name"></span>
+                <button id="logout-button" class="button button-secondary" type="button" hidden>Выйти</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="wrap page">
+        <!-- преподаватель и администратор входят через одну форму -->
+        <section id="login-view" class="panel login-panel" aria-labelledby="login-title">
+            <h1 id="login-title">Вход в кабинет</h1>
+            <form id="login-form" method="post">
+                <div class="field">
+                    <label for="username">Логин</label>
+                    <input id="username" name="username" autocomplete="username" required>
+                </div>
+                <div class="field">
+                    <label for="password">Пароль</label>
+                    <input id="password" name="password" type="password" autocomplete="current-password" required>
+                </div>
+                <p id="login-message" class="notice" role="status" hidden></p>
+                <div class="form-actions">
+                    <button id="login-button" class="button button-primary" type="submit">Войти</button>
+                    <button id="demo-button" class="button button-secondary" type="button" hidden>Открыть пример</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- администратор открывает форму создания пользователя -->
+        <section id="admin-view" class="panel admin-panel" aria-labelledby="admin-title" hidden>
+            <h1 id="admin-title">Кабинет администратора</h1>
+            <button id="admin-panel-button" class="button button-primary" type="button"
+                aria-controls="create-user-form" aria-expanded="false">Административная панель</button>
+
+            <form id="create-user-form" method="post" hidden>
+                <h2>Добавить пользователя</h2>
+                <div class="field">
+                    <label for="new-user-role">Роль</label>
+                    <select id="new-user-role" name="role" required>
+                        <option value="student">Курсант</option>
+                        <option value="teacher">Преподаватель</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="new-user-name">Имя и фамилия</label>
+                    <input id="new-user-name" name="display_name" maxlength="120" required>
+                </div>
+                <div class="field">
+                    <label for="new-user-group">Группа</label>
+                    <select id="new-user-group" name="group_code" aria-describedby="new-user-group-hint" required>
+                        <option value="">Выберите группу</option>
+                    </select>
+                    <small id="new-user-group-hint" class="muted">Выберите одну группу для преподавателя и его курсантов.</small>
+                </div>
+                <div class="field">
+                    <label for="new-user-login">Логин</label>
+                    <input id="new-user-login" name="username" maxlength="64" pattern="[A-Za-z0-9._\-]+"
+                        autocapitalize="none" spellcheck="false" aria-describedby="new-user-login-hint" required>
+                    <small id="new-user-login-hint" class="muted">Латинские буквы, цифры, точка, дефис или нижнее подчёркивание.</small>
+                </div>
+                <div class="field">
+                    <label for="new-user-password">Пароль</label>
+                    <input id="new-user-password" name="password" type="password" minlength="8" maxlength="72"
+                        autocomplete="new-password" aria-describedby="new-user-password-hint" required>
+                    <small id="new-user-password-hint" class="muted">Не менее 8 символов.</small>
+                </div>
+                <div class="form-actions">
+                    <button id="create-user-button" class="button button-primary" type="submit">Создать пользователя</button>
+                </div>
+                <p id="create-user-message" class="notice" role="status" hidden></p>
+            </form>
+        </section>
+
+        <!-- преподаватель видит журнал курсантов своей группы -->
+        <section id="dashboard" aria-labelledby="dashboard-title" hidden>
+            <div class="intro">
+                <h1 id="dashboard-title">Результаты курсантов</h1>
+                <button id="refresh-button" class="button button-secondary" type="button">Обновить</button>
+            </div>
+            <p id="dashboard-message" class="notice" role="status" hidden></p>
+
+            <!-- цифры показывают общий объём загруженных результатов -->
+            <div class="summary" aria-label="Сводка">
+                <div class="stat">
+                    <span>Курсанты</span>
+                    <strong id="students-count">0</strong>
+                </div>
+                <div class="stat">
+                    <span>Попытки по теории</span>
+                    <strong id="theory-count">0</strong>
+                </div>
+                <div class="stat">
+                    <span>Оценённые заезды</span>
+                    <strong id="practice-count">0</strong>
+                </div>
+            </div>
+
+            <section class="panel" aria-labelledby="results-title">
+                <div class="panel-header">
+                    <div>
+                        <h2 id="results-title">Журнал оценок</h2>
+                        <p id="results-count" class="muted" aria-live="polite"></p>
+                    </div>
+                    <button id="reset-filters" class="button button-secondary" type="button">Сбросить фильтры</button>
+                </div>
+                <div class="filters">
+                    <div class="field">
+                        <label for="student-filter">Курсант</label>
+                        <input id="student-filter" type="search" placeholder="Имя или логин">
+                    </div>
+                    <div class="field">
+                        <label for="lesson-filter">Занятие</label>
+                        <select id="lesson-filter">
+                            <option value="">Все занятия</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="stage-filter">Этап</label>
+                        <select id="stage-filter">
+                            <option value="">Все этапы</option>
+                            <option value="theory">Теория</option>
+                            <option value="training">Обучение с подсказками</option>
+                            <option value="practice">Практика без подсказок</option>
+                            <option value="course">Комплексный зачёт</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- строки таблицы добавляет скрипт после загрузки результатов -->
+                <div class="table-wrap" tabindex="0" aria-label="Таблица результатов">
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Курсант</th>
+                                <th scope="col">Занятие</th>
+                                <th scope="col">Этап</th>
+                                <th scope="col">Результат</th>
+                                <th scope="col">Штрафы</th>
+                                <th scope="col">Дата</th>
+                                <th scope="col">Подробности</th>
+                            </tr>
+                        </thead>
+                        <tbody id="results-body"></tbody>
+                    </table>
+                </div>
+                <p id="empty-results" class="muted" role="status" hidden>Результаты не найдены.</p>
+            </section>
+        </section>
+    </main>
+</body>
+</html>
